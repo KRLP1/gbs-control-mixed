@@ -1,5 +1,61 @@
 # Changelog
 
+## [v1.7.8] – Scanline strength range widened to 0x7C, sync debug dump
+
+### Added
+
+- **Sync processor registers in the serial debug dump**: the PLLAD
+  register dump now also prints `SP_H_PULSE_IGNOR`, `SP_DLT_REG`,
+  `SP_PRE_COAST`, `SP_POST_COAST`, `STATUS_SYNC_PROC_HSACT` and
+  `STATUS_SYNC_PROC_HLOW_LEN` (the measured sync pulse width, read
+  three times because a single read can land in the vertical interval
+  and mix a broad pulse in). Aids future sync-issue triage.
+
+### Changed
+
+- **Scanline strength range widened from 0x60 to 0x7C**: the 7-bit
+  mixing offset register has no lines at 0x7f (where `disableScanlines()`
+  parks it) and the lines are barely visible from about 0x7C onward, so
+  0x7C is the practical weakest-visible ceiling. The old 0x60 cutoff
+  left the range 0x60..0x7C unused. `SCANLINES_MAX_STRENGTH_VALUE` is
+  now 0x7C; the boot clamp, slot restore fallback, preset trailer
+  parser and writer, `/gbs/set/scanlinestrength` and the websocket
+  value command all use the widened range consistently.
+
+- **Scanline strength presets re-tuned** (all three shifted weaker,
+  because the range above the old ceiling is now usable):
+  Leicht 0x50 → 0x70, Mittel 0x30 → 0x48, Stark 0x10 → 0x20.
+  Mittel (0x48) is now the factory default.
+
+- **Factory default scanline strength 0x30 → 0x48** (`SCANLINES_DEFAULT_STRENGTH`).
+  Only fresh installs and factory resets get the new default; existing
+  users keep their stored value (the boot path reads it from
+  preferencesv2.txt and only clamps to the new maximum, it does not
+  re-default).
+
+- **`SCANLINES_DEFAULT_STRENGTH` constant introduced** (0x48):
+  centralizes the fallback that was previously the hardcoded literal
+  0x30 in three places (`PreferencesManager` default,
+  `UserCommandHandler` slot restore fallback ×2).
+
+- **WebUI: `SCANLINES_WEAKEST` renamed to `SCANLINES_START`** (= MAX,
+  the weakest step). The old name described the value the scanlines
+  come on with from "Off"; the new name plus comment makes the
+  symmetry explicit: "Off" sits right next to 0x7C in both directions
+  (7C → Off → 7C → 78 …).
+
+- **WebSocket status ping**: unchanged wire format. Byte 8 carries the
+  low 6 bits of the strength, byte 6 bit 2 carries the 0x40 bit — the
+  encoding already supported 7-bit values, the high bit is now just
+  actually exercised for the range 0x40..0x7C.
+
+- **Backward compatibility**: preferences, preset trailers and the
+  websocket protocol all remain compatible with v1.7.5–v1.7.7. Old
+  stored values ≤ 0x60 stay valid; values 0x61..0x7C that were
+  previously clamped to 0x60 are now kept as-is.
+
+- `FIRMWARE_VERSION` bumped to `v1.7.8`.
+
 ## [v1.7.7] – Frame-Time-Lock clock drift on 240p/480i switch
 
 ### Fixed

@@ -37,7 +37,7 @@ const I18N = {
     btn_step: "Sprungantwort",
     help_peaking_1: "Kantenanhebung erhöht den Kontrast an horizontalen Helligkeitssprüngen und wird empfohlen.",
     help_peaking_3: "Sprungantwort erhöht die Schärfe an horizontalen Farbsprüngen und wird empfohlen.",
-    help_scanline_strength: "Scanline-Intensität: 0x00 (größte Linien) bis 0x60 (feinste Linien), in feinen 0x04-Schritten nahezu stufenlos. + macht die Linien stärker (Wert runter), − schwächer (Wert rauf). − auf der schwächsten Stufe schaltet die Scanlines aus (leerer Balken), + von „Aus“ schaltet sie wieder ein. „Custom“ steht über dem Balken, wenn der Wert keiner Vorgabe entspricht. Die Einstellung wird mit dem Preset gespeichert.",
+    help_scanline_strength: "Scanline-Intensität: 0x00 (größte Linien) bis 0x7C (feinste Linien), in feinen 0x04-Schritten nahezu stufenlos. + macht die Linien stärker (Wert runter), − schwächer (Wert rauf). − auf der schwächsten Stufe schaltet die Scanlines aus (leerer Balken), + von „Aus“ schaltet sie wieder ein. „Custom“ steht über dem Balken, wenn der Wert keiner Vorgabe entspricht. Die Einstellung wird mit dem Preset gespeichert.",
     help_sharpness: "Schärfe-Regler: 0 bis 32 (0 = Weich/aus, 22 = Normal, 32 = Stark); + und − in Einzel­schritten, der Balken zeigt die Stärke, „Custom“ steht über dem Balken, wenn von Hand verstellt.",
     preset_light: "Leicht",
     preset_medium: "Mittel",
@@ -216,7 +216,7 @@ const I18N = {
     btn_step: "Step response",
     help_peaking_1: "Peaking increases the contrast at horizontal brightness transitions and is recommended.",
     help_peaking_3: "Step response increases sharpness at horizontal color transitions and is recommended.",
-    help_scanline_strength: "Scanline intensity: 0x00 (biggest lines) to 0x60 (finest lines), in fine 0x04 steps almost stepless. + makes the lines stronger (value down), - weaker (value up). - at the weakest step switches the scanlines off (empty bar), + from \"Off\" switches them on again. \"Custom\" appears above the bar when the value matches no preset. The setting is saved with the preset.",
+    help_scanline_strength: "Scanline intensity: 0x00 (biggest lines) to 0x7C (finest lines), in fine 0x04 steps almost stepless. + makes the lines stronger (value down), - weaker (value up). - at the weakest step switches the scanlines off (empty bar), + from \"Off\" switches them on again. \"Custom\" appears above the bar when the value matches no preset. The setting is saved with the preset.",
     help_sharpness: "Sharpness slider: 0 to 32 (0 = soft/off, 22 = normal, 32 = strong); + and - in single steps, the bar shows the strength, “Custom” sits above the bar when set by hand.",
     preset_light: "Light",
     preset_medium: "Medium",
@@ -829,7 +829,7 @@ const createWebSocket = () => {
       }
 
       // Byte 6 parsen: Bit 2 ist das 0x40-Bit der Scanline-Staerke (die Staerke
-      // 0x00..0x60 passt nicht verlustfrei in ein ASCII-Byte, s. Byte 8).
+      // 0x00..0x7C passt nicht verlustfrei in ein ASCII-Byte, s. Byte 8).
       // Bits 0-1 (alter Peaking-Level) interessieren nicht mehr: der
       // Peaking-Stufen-Knopf ist weg, die Schärfe kommt als Byte 7.
       let scanlineStrengthHighBit = false;
@@ -839,7 +839,7 @@ const createWebSocket = () => {
       }
 
       // Byte 7: sharpness 0..32 ('@' + value; 0 = off/bypass, 32 = max).
-      // Byte 8: scanline strength 0x00..0x60 ('@' + low 6 bits; the 0x40 bit rides
+      // Byte 8: scanline strength 0x00..0x7C ('@' + low 6 bits; the 0x40 bit rides
       // in byte 6 bit 2), always the stored value, whether scanlines are on or off.
       // Older firmware sends fewer bytes; the steppers then keep their default.
       if (messageDataAt7 !== undefined && messageDataAt7 !== "") {
@@ -2116,15 +2116,15 @@ const initGBSButtons = () => {
     }
   });
 
-  // Value steppers (sharpness 0-32, scanline strength 0x00-0x60) with custom indication:
+  // Value steppers (sharpness 0-32, scanline strength 0x00-0x7C) with custom indication:
   // the status ping is the source of truth; preset buttons only light up
   // on an exact value match, otherwise the label shows "Custom" (without the value;
   // the value itself is always visible in the bar below).
-  // Scanlines: 0x00 = strongest (biggest lines), 0x60 = weakest (finest lines). The +
+  // Scanlines: 0x00 = strongest (biggest lines), 0x7C = weakest (finest lines). The +
   // button means "stronger", so it DECREASES the value; - increases it (fine step
   // 0x04, so it is quasi-stepless). On/off is independent of the value: "Off" is its
-  // own position behind the weak end (- at 0x60 switches off, + while off switches on
-  // at 0x60), shown as an empty bar - exactly like the OSD. Sharpness 32 = "Stark"
+  // own position behind the weak end (- at 0x7C switches off, + while off switches on
+  // at 0x7C), shown as an empty bar - exactly like the OSD. Sharpness 32 = "Stark"
   // (the old peaking level 3: LB/LH 0x3f full register width).
   const initValueStepper = (
     kind: "sharpness" | "scanlineStrength"
@@ -2143,17 +2143,18 @@ const initGBSButtons = () => {
 
     const isSharpness = kind === "sharpness";
     const MIN = 0;
-    const MAX = isSharpness ? 32 : 0x60;
+    const MAX = isSharpness ? 32 : 0x7c;
     const STEP = isSharpness ? 1 : 0x04;
-    // Value the scanlines come on with from "Off" (weakest visible lines)
-    const SCANLINES_WEAKEST = 0x60;
+    // Value the scanlines come on with from "Off": the weakest step, so "Off" sits
+    // right next to 0x7C in both directions (7C -> Off -> 7C -> 78 ...)
+    const SCANLINES_START = MAX;
     // Known presets: sharpness 0/22/32 (Weich/Normal/Stark),
-    // strength 0x50/0x30/0x10 (Leicht/Mittel/Stark)
+    // strength 0x70/0x48/0x20 (Leicht/Mittel/Stark)
     // After a local click, status pings that may still carry the old value are
     // ignored for a moment, so the display does not jump back and forth.
     const HOLD_OFF_MS = 1500;
 
-    let current = isSharpness ? 22 : 0x30;
+    let current = isSharpness ? 22 : 0x48;
     // Scanlines only: are the lines switched on? (sharpness has no off position)
     let on = isSharpness ? true : false;
     let holdUntil = 0;
@@ -2181,7 +2182,7 @@ const initGBSButtons = () => {
 
     // Bar fill: how strong the effect is right now.
     //   sharpness: v / 32 (0 = empty = off, 32 = full)
-    //   scanlines: off = empty; on = 8/128 (0x60, weakest) ... 128/128 (0x00,
+    //   scanlines: off = empty; on = 8/128 (0x7C, weakest) ... 128/128 (0x00,
     //   strongest) - the same formula as the OSD bar.
     const fillRatio = () => {
       if (isSharpness) {
@@ -2190,8 +2191,8 @@ const initGBSButtons = () => {
       if (!on) {
         return 0;
       }
-      const shown = Math.min(0x60, Math.max(0, current));
-      return (8 + ((0x60 - shown) * 120) / 0x60) / 128;
+      const shown = Math.min(0x7c, Math.max(0, current));
+      return (8 + ((0x7c - shown) * 120) / 0x7c) / 128;
     };
 
     const render = () => {
@@ -2286,7 +2287,7 @@ const initGBSButtons = () => {
         if (current >= MAX) return;
         apply(Math.min(MAX, current + STEP));
       } else if (!on) {
-        apply(SCANLINES_WEAKEST); // off -> weakest visible lines
+        apply(SCANLINES_START); // off -> weakest lines
       } else {
         if (current <= MIN) return;
         apply(Math.max(MIN, current - STEP));

@@ -713,8 +713,8 @@ void setup()
                 uopt->enableCalibrationADC = 1;
 
             uopt->scanlineStrength = (uint8_t)(f.read() - '0'); // #18
-            if (uopt->scanlineStrength > 0x60) // 0x60 = weakest allowed strength (0x00 = strongest)
-                uopt->scanlineStrength = 0x60;
+            if (uopt->scanlineStrength > SCANLINES_MAX_STRENGTH_VALUE) // weakest allowed strength (0x00 = strongest)
+                uopt->scanlineStrength = SCANLINES_MAX_STRENGTH_VALUE;
 
             uopt->disableExternalClockGenerator = (uint8_t)(f.read() - '0'); // #19
             if (uopt->disableExternalClockGenerator > 1)
@@ -1899,6 +1899,17 @@ void loop()
                     (unsigned)GBS::PLLAD_KS::read(),
                     (unsigned)GBS::PLLAD_ICP::read(),
                     (unsigned)GBS::PLLAD_FS::read());
+                // hlow: measured sync pulse width in the same counts as SP_H_PULSE_IGNOR. A read can land
+                // in the vertical interval and mix a broad pulse in, so the value is read three times.
+                SerialM.printf_P(PSTR("SP: ign 0x%02X dlt 0x%03X pre %u post %u hsact %u hlow %u %u %u\n"),
+                    (unsigned)GBS::SP_H_PULSE_IGNOR::read(),
+                    (unsigned)GBS::SP_DLT_REG::read(),
+                    (unsigned)GBS::SP_PRE_COAST::read(),
+                    (unsigned)GBS::SP_POST_COAST::read(),
+                    (unsigned)GBS::STATUS_SYNC_PROC_HSACT::read(),
+                    (unsigned)GBS::STATUS_SYNC_PROC_HLOW_LEN::read(),
+                    (unsigned)GBS::STATUS_SYNC_PROC_HLOW_LEN::read(),
+                    (unsigned)GBS::STATUS_SYNC_PROC_HLOW_LEN::read());
             } break;
             case ';':
                 externalClockGenResetClock();
@@ -1952,7 +1963,7 @@ void loop()
                 if (valueCmd.cmd == 'Y') {
                     pendingSharpnessValue = valueCmd.value;
                 } else if (valueCmd.cmd == 'y') {
-                    pendingScanlineStrength = valueCmd.value; // 0x00..0x60 = on with strength, 0x7f = off (handled in case y)
+                    pendingScanlineStrength = valueCmd.value; // 0x00..0x7C = on with strength, 0x7f = off (handled in case y)
                 }
             }
         }

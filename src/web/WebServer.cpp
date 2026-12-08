@@ -817,7 +817,7 @@ void startWebserver()
         request->send(queued ? 200 : 503, "application/json", queued ? "true" : "false");
     });
 
-    // Set scanline strength as hex (/gbs/set/scanlinestrength?30): 0x00..0x60 switches the
+    // Set scanline strength as hex (/gbs/set/scanlinestrength?30): 0x00..0x7C switches the
     // scanlines on with that strength (0x00 = strongest), 0x7f switches them off.
     // Anything else is rejected.
     server.on("/gbs/set/scanlinestrength", HTTP_GET, [](AsyncWebServerRequest *request) {
@@ -826,7 +826,7 @@ void startWebserver()
             const String v = request->getParam(0)->name();
             char *end = nullptr;
             const long parsed = strtol(v.c_str(), &end, 16);
-            if (v.length() > 0 && end != nullptr && *end == '\0' && parsed >= 0x00 && (parsed <= 0x60 || parsed == 0x7f)) {
+            if (v.length() > 0 && end != nullptr && *end == '\0' && parsed >= 0x00 && (parsed <= SCANLINES_MAX_STRENGTH_VALUE || parsed == SCANLINES_OFF_VALUE)) {
                 queued = userValueQueue.push('y', (uint8_t)parsed);
             }
         }

@@ -267,7 +267,7 @@ void savePresetToLittleFS()
         f.print("S,");
         f.print(uopt->wantScanlines ? 1 : 0);
         f.print(",");
-        f.println(uopt->scanlineStrength > 0x60 ? 0x60 : uopt->scanlineStrength);
+        f.println(uopt->scanlineStrength > SCANLINES_MAX_STRENGTH_VALUE ? SCANLINES_MAX_STRENGTH_VALUE : uopt->scanlineStrength);
         SerialM.print(F("preset saved as: "));
         SerialM.println(f.name());
         f.close();

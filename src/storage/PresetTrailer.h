@@ -7,7 +7,7 @@
 // A custom preset file is a text dump "N,\r\n" x 432 closed by "};". Behind the "};"
 // savePresetToLittleFS() appends one more line with the scanline settings:
 //
-//     S,<on 0|1>,<strength decimal 0..96>
+//     S,<on 0|1>,<strength decimal 0..124>
 //
 // Older firmware stops reading at the '}' and never sees it; files written by older
 // firmware simply have no such line (valid == false) and the settings then come from
@@ -16,11 +16,11 @@
 struct PresetScanlineTrailer {
     bool valid;
     bool on;
-    uint8_t strength; // 0x00 = strongest ... 0x60 = weakest
+    uint8_t strength; // 0x00 = strongest ... 0x7C = weakest
 };
 
 // Parses the text that follows the '}' of the preset file (NUL terminated).
-// Anything that is not exactly "S,0|1,<0..96>" yields valid == false.
+// Anything that is not exactly "S,0|1,<0..124>" yields valid == false.
 static inline PresetScanlineTrailer parsePresetScanlineTrailer(const char *tail)
 {
     PresetScanlineTrailer r = {false, false, 0};
@@ -54,7 +54,7 @@ static inline PresetScanlineTrailer parsePresetScanlineTrailer(const char *tail)
     uint16_t value = 0;
     while (*tail >= '0' && *tail <= '9') {
         value = (uint16_t)(value * 10 + (uint16_t)(*tail - '0'));
-        if (value > 0x60) {
+        if (value > 0x7C) { // = SCANLINES_MAX_STRENGTH_VALUE (this header stays free of firmware includes)
             return r; // out of range
         }
         tail++;

@@ -78,7 +78,7 @@ static bool restoreScanlinesFromSlot(bool persist)
     uint8_t strength = meta.scanlinesStrength;
     // slots.bin is a raw struct dump: a corrupt or foreign file must not set an invalid value
     if (strength > SCANLINES_MAX_STRENGTH_VALUE) {
-        strength = 0x30;
+        strength = SCANLINES_DEFAULT_STRENGTH;
     }
     if (!on && strength == 0) {
         strength = uopt->scanlineStrength;
@@ -767,7 +767,7 @@ void handleType2Command(char argument)
                     // same guard as the boot path: slots.bin is a raw struct dump,
                     // a corrupt or foreign file must not set an invalid value
                     if (strength > SCANLINES_MAX_STRENGTH_VALUE)
-                        strength = 0x30;
+                        strength = SCANLINES_DEFAULT_STRENGTH;
                     if (!on && strength == 0) // slot never saved with scanlines
                         strength = uopt->scanlineStrength;
                     applyScanlineState(on, strength, false);
@@ -800,7 +800,7 @@ void handleType2Command(char argument)
         } break;
         case 'y': {
             // scanline value command (value from userValueQueue):
-            //   0x00..0x60 = switch scanlines on with this strength (0x00 = strongest),
+            //   0x00..0x7C = switch scanlines on with this strength (0x00 = strongest),
             //   0x7f       = switch scanlines off (strength is kept).
             // ('l' is the SDRAM clock cycle command, so the value command is 'y')
             // Without a value (255) there is nothing to set: ignore the command.

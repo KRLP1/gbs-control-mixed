@@ -5,7 +5,7 @@
 
 // Value command queue: like CommandQueue, but each entry carries a command
 // character plus an 8-bit value ('Y' = set sharpness 0..32, 'y' = scanline
-// strength 0x00..0x60 switching the scanlines on, or 0x7f = switch them off).
+// strength 0x00..0x7C switching the scanlines on, or 0x7f = switch them off).
 // Producers: the /gbs/set/* HTTP handlers and the websocket "Y=" / "y=" frames;
 // consumer: loop() - same release/acquire fencing as CommandQueue.
 // Both producers run cooperatively in one thread on the ESP8266. On the ESP32 the

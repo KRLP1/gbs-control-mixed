@@ -5,6 +5,7 @@
 #include "../core/options.h"
 #include "../menu/OLEDMenuConfig.h"
 #include "../config/Config.h"
+#include "../video/Scanlines.h"
 
 void syncReverseRotaryEncoderIsrMirror()
 {
@@ -33,7 +34,7 @@ void loadDefaultUserOptions()
     uopt->wantStepResponse = 1;              // #15
     uopt->wantFullHeight = 1;                // #16
     uopt->enableCalibrationADC = 1;          // #17
-    uopt->scanlineStrength = 0x30;           // #18
+    uopt->scanlineStrength = SCANLINES_DEFAULT_STRENGTH; // #18
     uopt->disableExternalClockGenerator = 0; // #19
     uopt->reverseRotaryEncoderForOledMenu =
         REVERSE_ROTARY_ENCODER_FOR_OLED_MENU > 0 ? 1 : 0; // #20 default from build-time macro

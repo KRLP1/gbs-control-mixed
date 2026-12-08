@@ -1,6 +1,7 @@
 #include "WebSocketHandler.h"
 #include "../core/Globals.h"
 #include "../core/options.h"
+#include "../video/Scanlines.h"
 #include "../video/Sharpness.h"
 
 void updateWebSocketData()
@@ -119,8 +120,8 @@ void updateWebSocketData()
             // Byte 6: '@' = 0x40 as the "byte is present" marker (like bytes 3-5), which
             // keeps the unused bits at a value above 0x20.
             //   bits 0-1: peaking level 0-3 (derived from uopt->picSharpness, 0 = off)
-            //   bit 2:    scanline strength bit 0x40. The strength 0x00..0x60 does not fit
-            //             into one ASCII char ('@' + 0x60 > 0x7F), so its lower 6 bits are
+            //   bit 2:    scanline strength bit 0x40. The strength 0x00..0x7C does not fit
+            //             into one ASCII char ('@' + 0x7C > 0x7F), so its lower 6 bits are
             //             in byte 8 and this bit carries the rest.
             toSend[6] = '@';
             toSend[6] |= (uopt->wantPeaking ? (uopt->peakingLevel & 0x03) : 0);
@@ -188,7 +189,7 @@ void webSocketEventHandler(uint8_t num, WStype_t type, uint8_t *payload, size_t 
         if (isSharpness) {
             valid = valid && parsed >= 0 && parsed <= 32;
         } else {
-            valid = valid && parsed >= 0 && (parsed <= 0x60 || parsed == 0x7f);
+            valid = valid && parsed >= 0 && (parsed <= SCANLINES_MAX_STRENGTH_VALUE || parsed == SCANLINES_OFF_VALUE);
         }
         const bool queued = valid && userValueQueue.push((char)payload[0], (uint8_t)parsed);
         if (!queued) {

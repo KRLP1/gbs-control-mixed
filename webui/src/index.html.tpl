@@ -707,7 +707,7 @@
                 <!-- prettier-ignore -->
                 <li data-i18n="help_filters_1">Scanlines funktionieren nur bei 240p-Quellen oder bei 480i mit Bob-Deinterlacing.</li>
                 <li data-i18n="help_filters_2">Der Linienfilter beseitigt blockartige Pixelartefakte beim Hochskalieren über 480p hinaus und wird empfohlen.</li>
-                <li data-i18n="help_scanline_strength">Scanline-Intensität: 0x00 (größte Linien) bis 0x60 (feinste Linien), in feinen 0x04-Schritten nahezu stufenlos. + macht die Linien stärker (Wert runter), − schwächer (Wert rauf). − auf der schwächsten Stufe schaltet die Scanlines aus (leerer Balken), + von „Aus“ schaltet sie wieder ein. „Custom“ steht über dem Balken, wenn der Wert keiner Vorgabe entspricht. Die Einstellung wird mit dem Preset gespeichert.</li>
+                <li data-i18n="help_scanline_strength">Scanline-Intensität: 0x00 (größte Linien) bis 0x7C (feinste Linien), in feinen 0x04-Schritten nahezu stufenlos. + macht die Linien stärker (Wert runter), − schwächer (Wert rauf). − auf der schwächsten Stufe schaltet die Scanlines aus (leerer Balken), + von „Aus“ schaltet sie wieder ein. „Custom“ steht über dem Balken, wenn der Wert keiner Vorgabe entspricht. Die Einstellung wird mit dem Preset gespeichert.</li>
               </ul>
               <div class="gbs-flex gbs-stepper__row-flex gbs-margin__bottom--16">
                 <div class="gbs-stepper" gbs-stepper="scanlineStrength">
@@ -717,7 +717,7 @@
                     </button>
                     <div class="gbs-stepper__mid">
                       <div class="gbs-stepper__label" gbs-stepper-label>Mittel</div>
-                      <div class="gbs-stepper__bar" gbs-stepper-bar role="progressbar" aria-valuemin="0" aria-valuemax="96">
+                      <div class="gbs-stepper__bar" gbs-stepper-bar role="progressbar" aria-valuemin="0" aria-valuemax="124">
                         <div class="gbs-stepper__bar-fill" gbs-stepper-bar-fill></div>
                       </div>
                     </div>
@@ -726,13 +726,13 @@
                     </button>
                   </div>
                   <div class="gbs-stepper__presets">
-                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x50" type="button">
+                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x70" type="button">
                       <div data-i18n="preset_light">Leicht</div>
                     </button>
-                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x30" type="button">
+                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x48" type="button">
                       <div data-i18n="preset_medium">Mittel</div>
                     </button>
-                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x10" type="button">
+                    <button class="gbs-button gbs-stepper__preset" gbs-stepper-preset="0x20" type="button">
                       <div data-i18n="preset_strong">Stark</div>
                     </button>
                   </div>

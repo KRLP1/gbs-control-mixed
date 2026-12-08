@@ -30,11 +30,11 @@ bool osdBrightness(OSDMenuConfig &config)
 bool osdScanlines(OSDMenuConfig &config)
 {
     // Same model and the same steps as the WebUI stepper:
-    //   strength 0x00 = strongest (biggest) scanlines ... 0x60 = weakest (finest),
+    //   strength 0x00 = strongest (biggest) scanlines ... 0x7C = weakest (finest),
     //   fine 0x04 steps, "+" = stronger (value down), "-" = weaker (value up).
     // "Off" is its own position behind the weak end, independent of the value:
-    //   "-" at 0x60 switches the scanlines off (empty bar), "+" while off switches
-    //   them on at 0x60 and goes on towards stronger. At the strong end (0x00) the
+    //   "-" at 0x7C switches the scanlines off (empty bar), "+" while off switches
+    //   them on at 0x7C and goes on towards stronger. At the strong end (0x00) the
     //   value just stays. 0x00 is an ordinary strength, never "off".
     // All changes go through applyScanlineState(), the same single function the
     // WebUI value command 'y' and the preset restore use, so registers, the
@@ -42,7 +42,7 @@ bool osdScanlines(OSDMenuConfig &config)
     // turning the encoder through several steps must not cost one LittleFS write
     // per step - the preferences are saved once, shortly after the last step.
     const uint8_t STEP = 0x04;
-    const uint8_t WEAKEST = SCANLINES_MAX_STRENGTH_VALUE; // 0x60
+    const uint8_t WEAKEST = SCANLINES_MAX_STRENGTH_VALUE; // 0x7C
     const bool on = uopt->wantScanlines != 0;
     uint8_t current = uopt->scanlineStrength;
     if (current > WEAKEST) {
@@ -51,7 +51,7 @@ bool osdScanlines(OSDMenuConfig &config)
     if (config.onChange) {
         if (config.inc) {
             if (!on) {
-                applyScanlineState(true, WEAKEST, false); // off -> weakest visible lines
+                applyScanlineState(true, WEAKEST, false); // off -> weakest lines (symmetric to weakest -> off)
             } else if (current > 0x00) {
                 uint8_t next = (current >= STEP) ? (uint8_t)(current - STEP) : 0x00;
                 applyScanlineState(true, next, false);
@@ -68,7 +68,7 @@ bool osdScanlines(OSDMenuConfig &config)
             }
         } // else: already off, stay
     }
-    // Bar like the WebUI bar: off = empty, 0x60 = shortest visible bar, 0x00 = full.
+    // Bar like the WebUI bar: off = empty, 0x7C = shortest visible bar, 0x00 = full.
     config.barLength = 128;
     if (uopt->wantScanlines) {
         uint8_t shown = uopt->scanlineStrength;
