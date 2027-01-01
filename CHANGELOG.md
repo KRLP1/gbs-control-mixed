@@ -1,5 +1,33 @@
 # Changelog
 
+## [v1.7.9] – RGBHV (VGA): centred capture window
+
+### Fixed
+
+- **RGBHV (VGA) capture window: picture shifted right with a green
+  bar on the left, and captured lines jumping left / right with the
+  downscale preset**: the RGBHV scaling post-adjust hardcoded the
+  input capture window as 0x68 to 0x08, and both ends were wrong.
+  The end (IF_HB_ST2 = 0x08) lies 8 counts past the line wrap
+  (IF_HSYNC_RST + 1), so the window reached into the next line; it is
+  now derived from the measured line length and aligned to an even
+  count: `IF_HB_ST2 = (IF_HSYNC_RST - 1) & 0xfffe`. The start
+  (IF_HB_SP2 = 0x68) sat 40 counts before the active picture of a
+  VESA 640x480, which starts at 0x90 (h-sync 96 + back porch 48,
+  about 18% of the 800-count line); the window now starts at 0x90,
+  so the picture is centred and fills the window. For 576-line
+  sources the active picture starts about 4 counts before 0x90, so
+  a sliver (~0.5% of the width) is cropped on the left.
+  Console (CSync / SOG) inputs are unaffected: the code path only
+  runs for RGBHV sources (videoStandardInput >= 14) with
+  preferScalingRgbhv enabled. The presetID 0x05 special case keeps
+  overriding both registers as before.
+  (Ported from manfredi90/gbs-control-mixed, pc-vga-fix.)
+
+### Changed
+
+- `FIRMWARE_VERSION` bumped to `v1.7.9`.
+
 ## [v1.7.8] – Scanline strength range widened to 0x7C, sync debug dump
 
 ### Added
